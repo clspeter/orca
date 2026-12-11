@@ -15,7 +15,6 @@ import {
 } from './helpers/headless-paired-runtime-host'
 import { launchPairedElectronClient } from './helpers/paired-electron-client'
 import { waitForWorktree } from './helpers/paired-desktop-server-terminal-tab'
-import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 import { readPairedPaneContent } from './helpers/paired-host-terminal'
 import { focusActiveTerminalInput } from './helpers/terminal'
 import { toWebTerminalSurfaceTabId } from '../../src/shared/workspace-layout/terminal-surface-id'
@@ -111,8 +110,6 @@ function paneStart(page: Page, webTabId: string, leafId: string): Promise<string
 }
 
 test.describe('a slept server pane', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
-
   test('shows as sleeping at once', async ({ testRepoPath }, testInfo) => {
     test.setTimeout(300_000)
     const host = await launchHeadlessPairedRuntimeHost()
@@ -146,20 +143,14 @@ async function sleepFromSidebar(page: Page, worktreeId: string): Promise<void> {
   await page.getByRole('menuitem', { name: 'Sleep', exact: true }).click()
 }
 
-// Slept-pane wake is gated behind ORCA_LAYOUT_OWNER_IS_MAIN (STA-22534/STA-22535); switch-off behavior is unit-tested.
 test.describe('a slept server pane wakes on reveal and typing', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
-
   for (const sleptBy of ['the desktop sidebar', 'another client'] as const) {
-    test(`switch on: a server terminal slept by ${sleptBy} wakes when its pane is shown, and answers typed input`, async ({
+    test(`a server terminal slept by ${sleptBy} wakes when its pane is shown, and answers typed input`, async ({
       testRepoPath
     }, testInfo) => {
       test.setTimeout(300_000)
-      const extraEnv = { ORCA_LAYOUT_OWNER: 'main', ORCA_SERVER_LAYOUT_OWNER: 'main' }
-      const host = await launchHeadlessPairedRuntimeHost({ extraEnv })
-      const client = await launchPairedElectronClient(host.offer, testInfo, 'slept-pane-wake', {
-        extraEnv
-      })
+      const host = await launchHeadlessPairedRuntimeHost()
+      const client = await launchPairedElectronClient(host.offer, testInfo, 'slept-pane-wake')
       try {
         const added = await host.client.call<{ repo: { id: string } }>('repo.add', {
           path: testRepoPath,

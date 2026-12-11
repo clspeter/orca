@@ -1,4 +1,4 @@
-// Switch-on E2E: an account-switch restart of a pane whose tab is not shown (the detached restart)
+// E2E: an account-switch restart of a pane whose tab is not shown (the detached restart)
 // restarts in main after a reload; the window never spawns the replacement itself.
 import { readFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
@@ -6,7 +6,6 @@ import type { ElectronApplication } from '@stablyai/playwright-test'
 import { expect, test } from './helpers/orca-app'
 import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
 import { switchToWorktree, waitForSessionReady } from './helpers/store'
-import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 import {
   GOLDEN_STUB_DIR,
   installSpawnSpy,
@@ -21,10 +20,6 @@ import {
 test('account-switch restart of a background pane after a window reload restarts in main', async ({
   testRepoPath
 }, testInfo) => {
-  test.skip(
-    !LAYOUT_OWNER_SWITCH_ON,
-    'Main starts restored pane restarts only on the layout-owner path'
-  )
   test.skip(process.platform === 'win32', 'Uses POSIX node scripts as the agent')
   test.setTimeout(180_000)
   const dir = testInfo.outputPath()

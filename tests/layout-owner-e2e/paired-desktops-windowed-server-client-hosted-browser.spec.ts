@@ -1,10 +1,9 @@
 /**
  * Two desktops, A and B, paired to a desktop serving with its window open. A creates a browser tab
  * whose page runs in A's own webview (client-hosted). The server's window draws no tab for it, A
- * keeps it through later frames, and B lists the same page as one that runs elsewhere. Runs with
- * the switch off (today's path) and on.
+ * keeps it through later frames, and B lists the same page as one that runs elsewhere.
  *
- * Run (switch-on: export ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main first):
+ * Run:
  *   pnpm exec playwright test tests/layout-owner-e2e/paired-desktops-windowed-server-client-hosted-browser.spec.ts \
  *     --config tests/layout-owner-playwright.config.ts --project electron-headless --workers=1
  */
@@ -14,7 +13,6 @@ import {
   launchPairedElectronClient,
   type PairedElectronClient
 } from './helpers/paired-electron-client'
-import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 
 type ListedBrowserTab = { id: string; tabBarId: string | null; pages: string[] }
 
@@ -37,20 +35,17 @@ async function showServerWorkspace(client: PairedElectronClient, worktreeId: str
     .poll(
       () =>
         client.page.evaluate(
-          ({ environmentId, wt, frameDrawn }) => {
+          ({ environmentId, wt }) => {
             const state = window.__store!.getState()
             if (state.activeWorktreeId !== wt) {
               state.setActiveView('terminal')
               state.setActiveWorktree(wt, `runtime:${environmentId}`)
             }
-            return frameDrawn
-              ? window.__isFrameDrawnServerWorkspaceE2E?.(environmentId, wt) === true
-              : window.__store!.getState().activeWorktreeId === wt
+            return window.__isFrameDrawnServerWorkspaceE2E?.(environmentId, wt) === true
           },
           {
             environmentId: client.environmentId,
-            wt: worktreeId,
-            frameDrawn: LAYOUT_OWNER_SWITCH_ON
+            wt: worktreeId
           }
         ),
       { timeout: 90_000, message: "The windowed server's workspace never showed" }
